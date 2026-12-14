@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreezeMac — Control Gratuito de Ventiladores para macOS</title>
+  <meta name="description" content="Aplicación nativa, gratuita y de código abierto para controlar los ventiladores y monitorear temperaturas SMC en Mac Intel y Apple Silicon." />
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f3f6fc;
+      --muted: #9aa7bd;
+      --accent: #18a0fb;
+      --accent2: #00d2d3;
+      --pink: #ff4d8d;
+      --green: #2ee59d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(24,160,251,0.18), transparent 45%),
+                  radial-gradient(circle at 85% 15%, rgba(0,210,211,0.14), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      background: rgba(7, 11, 20, 0.78);
+      z-index: 10;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #1273eb, #0dc7e0);
+      display: grid; place-items: center;
+      box-shadow: 0 6px 20px rgba(18, 115, 235, 0.4);
+    }
+    .brand-icon svg { width: 22px; height: 22px; fill: #fff; animation: spin 7s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .pill-donate {
+      background: rgba(255, 77, 141, 0.14);
+      border: 1px solid rgba(255, 77, 141, 0.4);
+      color: #ff80ae !important;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .pill-donate:hover { background: rgba(255, 77, 141, 0.25); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero { text-align: center; padding: 78px 0 54px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(24, 160, 251, 0.13);
+      border: 1px solid rgba(24, 160, 251, 0.35);
+      color: #79ccff; font-size: 0.82rem; font-weight: 600;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      max-width: 780px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #a9c7e8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      font-size: 1.12rem; color: var(--muted);
+      max-width: 650px; margin: 0 auto 34px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 18px; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 28px; border-radius: 14px;
+      background: linear-gradient(135deg, #1479f2, #00c4d6);
+      color: #fff; font-weight: 700; font-size: 1.02rem;
+      box-shadow: 0 12px 32px rgba(20, 121, 242, 0.38);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(20, 121, 242, 0.5); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 15px 22px; border-radius: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); font-weight: 600; font-size: 0.98rem;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); }
+    .meta-line { font-size: 0.85rem; color: var(--muted); }
+
+    /* Mockup Card */
+    .preview-card {
+      margin: 44px auto 0;
+      max-width: 780px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      text-align: left;
+    }
+    .win-dots { display: flex; gap: 7px; margin-bottom: 18px; }
+    .win-dots span { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
+    .fan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .fan-box {
+      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px;
+    }
+    .fan-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .rpm-val { font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tag { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(46,229,157,0.16); color: var(--green); }
+    .bar { height: 7px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; margin: 10px 0 6px; }
+    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #00d2d3, #18a0fb, #ff9f43); }
+    .fan-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .section-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 10px; text-align: center; }
+    .section-sub { color: var(--muted); text-align: center; max-width: 580px; margin: 0 auto 36px; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 22px;
+    }
+    .card h3 { font-size: 1.08rem; margin-bottom: 8px; }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Install Steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: rgba(24,160,251,0.18); color: #79ccff;
+      display: grid; place-items: center; font-weight: 800; margin-bottom: 12px;
+    }
+
+    /* Donation */
+    .donate-box {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.14), rgba(24, 160, 251, 0.12));
+      border: 1px solid rgba(255, 77, 141, 0.35);
+      border-radius: 22px;
+      padding: 36px 28px;
+      text-align: center;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .email-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; margin: 18px 0 22px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.96rem;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 5px 11px;
+      cursor: pointer; font-size: 0.8rem; font-weight: 600;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.18); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0-9c2.8 0 4.6 2.1 4.1 4.5-.4 1.8-1.8 3-3.1 3.7.8-.2 1.8-.3 2.8-.1 2.7.5 4.2 2.9 3.6 5.4-.6 2.3-2.8 3.6-5.1 2.9-1.6-.5-2.6-1.7-3.2-2.9.2.9.3 1.9 0 3-.6 2.6-3.1 4-5.6 3.2-2.2-.7-3.4-3-2.6-5.2.6-1.6 1.9-2.5 3.1-3.1-.9.2-1.9.2-2.9-.1C.6 12.6-.7 10.1.2 7.7 1 5.5 3.3 4.4 5.5 5.2c1.5.5 2.5 1.6 3.2 2.7-.2-.9-.2-1.8.1-2.8C9.4 3.1 10.6 2 12 2z"/></svg>
+        </div>
+        <span>BreezeMac</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#caracteristicas">Características</a>
+        <a href="#instalar">Instalación</a>
+        <a id="repo-link" href="https://github.com/ormayjcapote/BreezeMac">GitHub</a>
+        <a class="pill-donate" href="#donar">♥ Donar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="descargar">
+      <div class="badge">✨ 100 % Gratuito · Open Source (MIT) · Universal (Intel + Apple Silicon)</div>
+      <h1>Control total de los ventiladores de tu Mac, sin pagar suscripciones.</h1>
+      <p class="subtitle">
+        Monitorea sensores térmicos en tiempo real, crea curvas automáticas inteligentes y mantén tu Mac fresco y silencioso desde la barra de menú.
+      </p>
+      <div class="cta-row">
+        <a id="download-dmg-btn" class="btn-primary" href="https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.0.0-Universal.dmg">
+          ⬇ Descargar BreezeMac 1.0.0 (.dmg)
+        </a>
+        <a class="btn-secondary" href="#donar">
+          ♥ Apoyar con PayPal
+        </a>
+      </div>
+      <p class="meta-line">macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · ~2 MB</p>
+
+      <div class="preview-card">
+        <div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
+        <div class="fan-grid">
+          <div class="fan-box">
+            <div class="fan-head">
+              <strong>Ventilador Izquierdo</strong>
+              <span class="tag">CURVA ACTIVA</span>
+            </div>
+            <div class="rpm-val">3,420 <span style="font-size:0.85rem;color:var(--muted)">RPM</span></div>
+            <div class="bar"><div class="bar-fill" style="width:54%"></div></div>
+            <div class="fan-meta"><span>Mín: 2000</span><span>CPU: 61.5 °C</span><span>Máx: 5900</span></div>
+          </div>
+          <div class="fan-box">
+            <div class="fan-head">
+              <strong>Ventilador Derecho</strong>
+              <span class="tag">AUTO SMC</span>
+            </div>
+            <div class="rpm-val">3,280 <span style="font-size:0.85rem;color:var(--muted)">RPM</span></div>
+            <div class="bar"><div class="bar-fill" style="width:50%"></div></div>
+            <div class="fan-meta"><span>Mín: 2000</span><span>GPU: 54.0 °C</span><span>Máx: 5500</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="caracteristicas">
+      <h2 class="section-title">Diseñado para macOS nativo</h2>
+      <p class="section-sub">Escrito en SwiftUI y C (IOKit / AppleSMC) para un consumo mínimo de CPU y máxima precisión.</p>
+      <div class="features">
+        <div class="card">
+          <h3>⚡ Lectura directa de AppleSMC</h3>
+          <p>Detecta automáticamente todos los ventiladores físicos y sensores térmicos (CPU, GPU, batería, SSD, memoria y chasis) tanto en Mac Intel como Apple Silicon.</p>
+        </div>
+        <div class="card">
+          <h3>📈 Curvas térmicas por sensor</h3>
+          <p>Elige cualquier sensor, define temperatura de inicio y máxima, y deja que BreezeMac ajuste la velocidad suavemente con histéresis inteligente.</p>
+        </div>
+        <div class="card">
+          <h3>🎛️ Perfiles en un clic</h3>
+          <p>Cambia al instante entre Automático, Silencioso, Equilibrado, Alto Rendimiento y Turbo Máximo desde la ventana principal o la barra de menú.</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Seguridad térmica integrada</h3>
+          <p>Nunca excede los límites físicos del hardware y activa ventilación máxima automáticamente si algún sensor supera la temperatura crítica.</p>
+        </div>
+        <div class="card">
+          <h3>🔐 Control fluido sin contraseña</h3>
+          <p>Instala el ayudante SMC aislado con un solo clic para que las curvas funcionen en segundo plano sin pedir tu contraseña una y otra vez.</p>
+        </div>
+        <div class="card">
+          <h3>💻 100 % Libre y Transparente</h3>
+          <p>Sin telemetría, sin anuncios, sin funciones bloqueadas de pago. Código fuente abierto bajo licencia MIT.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalar">
+      <h2 class="section-title">Instalación en 3 pasos</h2>
+      <p class="section-sub">Listo en menos de un minuto.</p>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>Descarga y arrastra</h3>
+          <p>Abre <code>BreezeMac-1.0.0-Universal.dmg</code> y arrastra <strong>BreezeMac.app</strong> a tu carpeta <strong>Applications</strong>.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Primer inicio en macOS</h3>
+          <p>Al ser software gratuito independiente (sin firma pagada de Apple), la primera vez haz <strong>clic derecho → Abrir</strong> sobre <strong>BreezeMac.app</strong>.</p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>Activa el ayudante SMC (opcional)</h3>
+          <p>Pulsa <strong>Instalar ayudante</strong> dentro de la app para permitir curvas automáticas sin volver a pedir contraseña.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="donar">
+      <div class="donate-box">
+        <h2 style="font-size:1.75rem;margin-bottom:10px;">Apoya el desarrollo de BreezeMac ♥</h2>
+        <p style="color:var(--muted);max-width:540px;margin:0 auto;">
+          BreezeMac es completamente gratuito. Si te ayuda a mantener tu Mac más frío y silencioso, puedes apoyar con una donación voluntaria vía PayPal.
+        </p>
+        <div class="email-pill">
+          <span id="paypal-email">ormayjcapote@gmail.com</span>
+          <button class="copy-btn" onclick="copyPayPal(this)">Copiar</button>
+        </div>
+        <div>
+          <a class="btn-primary" style="background:linear-gradient(135deg,#0070ba,#003087);box-shadow:0 12px 30px rgba(0,112,186,0.4);"
+             href="https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&item_name=BreezeMac+-+Control+gratuito+de+ventiladores+para+Mac&currency_code=USD"
+             target="_blank" rel="noopener">
+            ♥ Donar con PayPal
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      BreezeMac v1.0.0 · Licencia MIT · Hecho para macOS (Intel & Apple Silicon)
+    </div>
+  </footer>
+
+  <script>
+    function copyPayPal(btn) {
+      navigator.clipboard.writeText("ormayjcapote@gmail.com").then(function () {
+        btn.textContent = "¡Copiado!";
+        setTimeout(function () { btn.textContent = "Copiar"; }, 2000);
+      });
+    }
+
+    // Auto-wire GitHub repo & release links when hosted on GitHub Pages (<user>.github.io/<repo>)
+    (function () {
+      var host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        var user = host.replace(".github.io", "");
+        var segs = window.location.pathname.split("/").filter(Boolean);
+        var repo = segs.length > 0 ? segs[0] : "BreezeMac";
+        var repoUrl = "https://github.com/" + user + "/" + repo;
+        var dmgUrl = repoUrl + "/releases/latest/download/BreezeMac-1.0.0-Universal.dmg";
+        document.getElementById("download-dmg-btn").href = dmgUrl;
+        document.getElementById("repo-link").href = repoUrl;
+      }
+    })();
+  </script>
+</body>
+</html>
