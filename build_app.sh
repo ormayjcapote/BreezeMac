@@ -55,6 +55,7 @@ build_arch() {
         -parse-as-library \
         Sources/BreezeMac/BreezeMacApp.swift \
         Sources/BreezeMac/FanManager.swift \
+        Sources/BreezeMac/Localization.swift \
         Sources/BreezeMac/DashboardView.swift \
         Sources/BreezeMac/FanControlSheet.swift \
         Sources/BreezeMac/MenuBarView.swift \
@@ -208,9 +209,9 @@ cat > "$CONTENTS/Info.plist" <<EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>1.1.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR"
 
 APP_NAME="BreezeMac"
-VERSION="1.0.0"
+VERSION="1.1.0"
 APP_BUNDLE="$SCRIPT_DIR/dist/${APP_NAME}.app"
 DMG_STAGING="$SCRIPT_DIR/dist/dmg-staging"
 DMG_OUT="$SCRIPT_DIR/dist/${APP_NAME}-${VERSION}-Universal.dmg"
