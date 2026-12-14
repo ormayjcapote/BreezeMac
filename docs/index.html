@@ -31,10 +31,10 @@
     "name": "BreezeMac",
     "operatingSystem": "macOS 13.0+",
     "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "1.0.0",
+    "softwareVersion": "1.1.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://ormayjcapote.github.io/BreezeMac/",
-    "downloadUrl": "https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.0.0-Universal.dmg",
+    "downloadUrl": "https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg",
     "screenshot": "https://ormayjcapote.github.io/BreezeMac/og-preview.png",
     "offers": {
       "@type": "Offer",
@@ -47,14 +47,29 @@
   <style>
     :root {
       --bg: #070b14;
+      --bg-header: rgba(7, 11, 20, 0.78);
       --card: rgba(255, 255, 255, 0.045);
+      --box: rgba(0, 0, 0, 0.28);
       --border: rgba(255, 255, 255, 0.11);
       --text: #f3f6fc;
       --muted: #9aa7bd;
+      --h1-top: #ffffff;
+      --h1-bot: #a9c7e8;
       --accent: #18a0fb;
       --accent2: #00d2d3;
       --pink: #ff4d8d;
       --green: #2ee59d;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f7fc;
+      --bg-header: rgba(244, 247, 252, 0.85);
+      --card: rgba(255, 255, 255, 0.85);
+      --box: rgba(15, 23, 42, 0.045);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --h1-top: #0f172a;
+      --h1-bot: #1d4ed8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -76,7 +91,7 @@
       backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
-      background: rgba(7, 11, 20, 0.78);
+      background: var(--bg-header);
       z-index: 10;
     }
     .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -119,7 +134,7 @@
       line-height: 1.12;
       max-width: 780px;
       margin: 0 auto 18px;
-      background: linear-gradient(180deg, #ffffff 30%, #a9c7e8 100%);
+      background: linear-gradient(180deg, var(--h1-top) 30%, var(--h1-bot) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -163,7 +178,7 @@
     .dot-r { background: #ff5f56; } .dot-y { background: #ffbd2e; } .dot-g { background: #27c93f; }
     .fan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .fan-box {
-      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255,255,255,0.08);
+      background: var(--box); border: 1px solid var(--border);
       border-radius: 14px; padding: 16px;
     }
     .fan-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
@@ -235,30 +250,32 @@
         <span>BreezeMac</span>
       </div>
       <nav class="nav-links">
-        <a href="#caracteristicas">Características</a>
-        <a href="#instalar">Instalación</a>
+        <a href="#caracteristicas" data-i18n="nav_features">Características</a>
+        <a href="#instalar" data-i18n="nav_install">Instalación</a>
         <a id="repo-link" href="https://github.com/ormayjcapote/BreezeMac">GitHub</a>
-        <a class="pill-donate" href="#donar">♥ Donar</a>
+        <button id="theme-toggle" class="copy-btn" onclick="toggleTheme()" title="Light / Dark">☀︎</button>
+        <button id="lang-toggle" class="copy-btn" onclick="toggleLang()" title="Español / English">EN</button>
+        <a class="pill-donate" href="#donar" data-i18n="nav_donate">♥ Donar</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero" id="descargar">
-      <div class="badge">✨ 100 % Gratuito · Open Source (MIT) · Universal (Intel + Apple Silicon)</div>
-      <h1>Control total de los ventiladores de tu Mac, sin pagar suscripciones.</h1>
-      <p class="subtitle">
+      <div class="badge" data-i18n="hero_badge">✨ v1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)</div>
+      <h1 data-i18n="hero_title">Control total de los ventiladores de tu Mac, sin pagar suscripciones.</h1>
+      <p class="subtitle" data-i18n="hero_sub">
         Monitorea sensores térmicos en tiempo real, crea curvas automáticas inteligentes y mantén tu Mac fresco y silencioso desde la barra de menú.
       </p>
       <div class="cta-row">
-        <a id="download-dmg-btn" class="btn-primary" href="https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.0.0-Universal.dmg">
-          ⬇ Descargar BreezeMac 1.0.0 (.dmg)
+        <a id="download-dmg-btn" class="btn-primary" href="https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg" data-i18n="btn_download">
+          ⬇ Descargar BreezeMac 1.1.0 (.dmg)
         </a>
-        <a class="btn-secondary" href="#donar">
+        <a class="btn-secondary" href="#donar" data-i18n="btn_donate">
           ♥ Apoyar con PayPal
         </a>
       </div>
-      <p class="meta-line">macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · ~2 MB</p>
+      <p class="meta-line" data-i18n="hero_meta">macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · Español e Inglés · Tema Claro y Oscuro</p>
 
       <div class="preview-card">
         <div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
@@ -323,7 +340,7 @@
         <div class="card">
           <div class="step-num">1</div>
           <h3>Descarga y arrastra</h3>
-          <p>Abre <code>BreezeMac-1.0.0-Universal.dmg</code> y arrastra <strong>BreezeMac.app</strong> a tu carpeta <strong>Applications</strong>.</p>
+          <p>Abre <code>BreezeMac-1.1.0-Universal.dmg</code> y arrastra <strong>BreezeMac.app</strong> a tu carpeta <strong>Applications</strong>.</p>
         </div>
         <div class="card">
           <div class="step-num">2</div>
@@ -361,15 +378,64 @@
 
   <footer>
     <div class="container">
-      BreezeMac v1.0.0 · Licencia MIT · Hecho para macOS (Intel & Apple Silicon)
+      BreezeMac v1.1.0 · Licencia MIT · Hecho para macOS (Intel & Apple Silicon)
     </div>
   </footer>
 
   <script>
+    var currentLang = (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en";
+    var i18n = {
+      es: {
+        nav_features: "Características",
+        nav_install: "Instalación",
+        nav_donate: "♥ Donar",
+        hero_badge: "✨ v1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)",
+        hero_title: "Control total de los ventiladores de tu Mac, sin pagar suscripciones.",
+        hero_sub: "Monitorea sensores térmicos en tiempo real, crea curvas automáticas inteligentes y mantén tu Mac fresco y silencioso desde la barra de menú.",
+        btn_download: "⬇ Descargar BreezeMac 1.1.0 (.dmg)",
+        btn_donate: "♥ Apoyar con PayPal",
+        hero_meta: "macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · Español e Inglés · Tema Claro y Oscuro"
+      },
+      en: {
+        nav_features: "Features",
+        nav_install: "Install",
+        nav_donate: "♥ Donate",
+        hero_badge: "✨ v1.1 · 100% Free · EN / ES · Light / Dark · Universal (Intel + Apple Silicon)",
+        hero_title: "Full control of your Mac fans, with zero subscriptions.",
+        hero_sub: "Monitor live AppleSMC thermal sensors, build smart sensor-based curves, and keep your Mac cool and quiet from the menu bar.",
+        btn_download: "⬇ Download BreezeMac 1.1.0 (.dmg)",
+        btn_donate: "♥ Support via PayPal",
+        hero_meta: "macOS 13.0 Ventura or newer · Universal Binary (x86_64 + arm64) · English & Spanish · Light & Dark Mode"
+      }
+    };
+
+    function applyLang() {
+      var dict = i18n[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("lang-toggle").textContent = currentLang === "es" ? "EN" : "ES";
+      document.documentElement.lang = currentLang;
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "es" ? "en" : "es";
+      applyLang();
+    }
+
+    function toggleTheme() {
+      var isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      document.getElementById("theme-toggle").textContent = isLight ? "☀︎" : "☾";
+    }
+
+    applyLang();
+
     function copyPayPal(btn) {
       navigator.clipboard.writeText("ormayjcapote@gmail.com").then(function () {
-        btn.textContent = "¡Copiado!";
-        setTimeout(function () { btn.textContent = "Copiar"; }, 2000);
+        btn.textContent = currentLang === "es" ? "¡Copiado!" : "Copied!";
+        setTimeout(function () { btn.textContent = currentLang === "es" ? "Copiar" : "Copy"; }, 2000);
       });
     }
 
@@ -381,7 +447,7 @@
         var segs = window.location.pathname.split("/").filter(Boolean);
         var repo = segs.length > 0 ? segs[0] : "BreezeMac";
         var repoUrl = "https://github.com/" + user + "/" + repo;
-        var dmgUrl = repoUrl + "/releases/latest/download/BreezeMac-1.0.0-Universal.dmg";
+        var dmgUrl = repoUrl + "/releases/latest/download/BreezeMac-1.1.0-Universal.dmg";
         document.getElementById("download-dmg-btn").href = dmgUrl;
         document.getElementById("repo-link").href = repoUrl;
       }
