@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+.build-clt/
+.swiftpm/
+dist/
+*.xcuserstate
