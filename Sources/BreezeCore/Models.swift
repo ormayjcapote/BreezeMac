@@ -1,5 +1,33 @@
 import Foundation
 
+public enum AppLanguage: String, Codable, CaseIterable, Identifiable {
+    case system = "system"
+    case spanish = "es"
+    case english = "en"
+
+    public var id: String { rawValue }
+
+    public var resolvedIsEnglish: Bool {
+        switch self {
+        case .spanish:
+            return false
+        case .english:
+            return true
+        case .system:
+            let preferred = Locale.preferredLanguages.first?.lowercased() ?? "en"
+            return !preferred.hasPrefix("es")
+        }
+    }
+}
+
+public enum AppTheme: String, Codable, CaseIterable, Identifiable {
+    case system = "system"
+    case light = "light"
+    case dark = "dark"
+
+    public var id: String { rawValue }
+}
+
 public struct FanInfo: Identifiable, Codable, Equatable {
     public var id: Int { index }
     public let index: Int
@@ -133,8 +161,24 @@ public struct AppSettings: Codable, Equatable {
     public var emergencyTempCelsius: Double = 96.0
     public var activePreset: FanPreset = .automatic
     public var fanModes: [Int: FanControlMode] = [:]
+    public var language: AppLanguage = .system
+    public var theme: AppTheme = .system
 
     public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        pollingInterval = try c.decodeIfPresent(Double.self, forKey: .pollingInterval) ?? 2.0
+        useFahrenheit = try c.decodeIfPresent(Bool.self, forKey: .useFahrenheit) ?? false
+        showRPMInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showRPMInMenuBar) ?? true
+        showTempInMenuBar = try c.decodeIfPresent(Bool.self, forKey: .showTempInMenuBar) ?? true
+        emergencyOverrideEnabled = try c.decodeIfPresent(Bool.self, forKey: .emergencyOverrideEnabled) ?? true
+        emergencyTempCelsius = try c.decodeIfPresent(Double.self, forKey: .emergencyTempCelsius) ?? 96.0
+        activePreset = try c.decodeIfPresent(FanPreset.self, forKey: .activePreset) ?? .automatic
+        fanModes = try c.decodeIfPresent([Int: FanControlMode].self, forKey: .fanModes) ?? [:]
+        language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system
+        theme = try c.decodeIfPresent(AppTheme.self, forKey: .theme) ?? .system
+    }
 }
 
 public struct SystemSnapshot: Codable {
