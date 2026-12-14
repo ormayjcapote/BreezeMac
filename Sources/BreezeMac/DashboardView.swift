@@ -7,6 +7,8 @@ struct DashboardView: View {
     @State private var showSettingsSheet: Bool = false
     @State private var showDonationSheet: Bool = false
 
+    private var t: L10n { manager.l10n }
+
     var body: some View {
         VStack(spacing: 0) {
             headerBar
@@ -25,20 +27,20 @@ struct DashboardView: View {
             Divider()
             footerBar
         }
-        .frame(minWidth: 740, minHeight: 560)
+        .frame(minWidth: 760, minHeight: 570)
         .sheet(item: $selectedFanForSheet) { fan in
             FanControlSheet(manager: manager, fan: fan)
         }
         .sheet(isPresented: $showDonationSheet) {
-            DonationSheetView()
+            DonationSheetView(manager: manager)
         }
         .sheet(isPresented: $showSettingsSheet) {
             VStack(spacing: 0) {
                 HStack {
-                    Text("Ajustes de BreezeMac")
+                    Text(t.settingsTitle)
                         .font(.headline)
                     Spacer()
-                    Button("Listo") {
+                    Button(t.done) {
                         showSettingsSheet = false
                     }
                     .buttonStyle(.borderedProminent)
@@ -49,13 +51,14 @@ struct DashboardView: View {
                 Divider()
                 SettingsView(manager: manager)
             }
+            .preferredColorScheme(manager.settings.theme.colorScheme)
         }
     }
 
     // MARK: - Header
 
     private var headerBar: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(LinearGradient(
@@ -70,10 +73,10 @@ struct DashboardView: View {
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
+                HStack(spacing: 7) {
                     Text("BreezeMac")
                         .font(.title3.weight(.bold))
-                    Text("GRATUITO · OPEN SOURCE")
+                    Text(t.appBadge)
                         .font(.system(size: 10, weight: .bold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -81,7 +84,7 @@ struct DashboardView: View {
                         .foregroundColor(.accentColor)
                         .cornerRadius(4)
                     if manager.isSimulationMode {
-                        Text("MODO SIMULACIÓN")
+                        Text(t.simBadge)
                             .font(.system(size: 10, weight: .bold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -90,7 +93,7 @@ struct DashboardView: View {
                             .cornerRadius(4)
                     }
                 }
-                Text("Control térmico y de ventiladores SMC para macOS")
+                Text(t.appSubtitle)
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -100,25 +103,45 @@ struct DashboardView: View {
             if manager.isApplyingCommand {
                 ProgressView()
                     .scaleEffect(0.7)
-                    .padding(.trailing, 4)
+                    .padding(.trailing, 2)
             }
+
+            // Quick Theme Toggle (System / Light / Dark)
+            Button {
+                manager.cycleTheme()
+            } label: {
+                Image(systemName: manager.settings.theme.iconName)
+            }
+            .buttonStyle(.bordered)
+            .help("\(t.themeHelp) (\(t.themeOption(manager.settings.theme)))")
+
+            // Quick Language Toggle (ES / EN)
+            Button {
+                manager.toggleLanguage()
+            } label: {
+                Text(t.en ? "EN" : "ES")
+                    .font(.caption.weight(.bold))
+                    .frame(minWidth: 22)
+            }
+            .buttonStyle(.bordered)
+            .help(t.langHelp)
 
             Button {
                 showDonationSheet = true
             } label: {
-                Label("Donar", systemImage: "heart.fill")
+                Label(t.donate, systemImage: "heart.fill")
             }
             .buttonStyle(.bordered)
             .tint(.pink)
-            .help("Apoyar BreezeMac con una donación por PayPal")
+            .help(t.donateHelp)
 
             Button {
                 manager.applyPreset(.automatic)
             } label: {
-                Label("Automático", systemImage: "arrow.counterclockwise")
+                Label(t.automatic, systemImage: "arrow.counterclockwise")
             }
             .buttonStyle(.bordered)
-            .help("Devolver todos los ventiladores al control automático de macOS")
+            .help(t.restoreAutoHelp)
 
             Button {
                 showSettingsSheet = true
@@ -126,10 +149,10 @@ struct DashboardView: View {
                 Image(systemName: "gearshape.fill")
             }
             .buttonStyle(.bordered)
-            .help("Ajustes y permisos SMC")
+            .help(t.settingsHelp)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 13)
         .background(.regularMaterial)
     }
 
@@ -141,7 +164,7 @@ struct DashboardView: View {
             HStack(spacing: 10) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .foregroundColor(.white)
-                Text("Protección térmica activa: temperatura alta detectada. Ventiladores al máximo.")
+                Text(t.emergencyBanner)
                     .font(.callout.weight(.semibold))
                     .foregroundColor(.white)
                 Spacer()
@@ -158,7 +181,7 @@ struct DashboardView: View {
                 Text(err)
                     .font(.callout)
                 Spacer()
-                Button("Cerrar") {
+                Button(t.close) {
                     manager.errorMessage = nil
                 }
                 .buttonStyle(.borderless)
@@ -176,14 +199,14 @@ struct DashboardView: View {
                     .font(.title3)
                     .foregroundColor(.accentColor)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Activa el control fluido sin pedir contraseña")
+                    Text(t.helperBannerTitle)
                         .font(.subheadline.weight(.semibold))
-                    Text("macOS exige permisos de administrador para escribir al SMC. Instala el ayudante una sola vez para usar curvas térmicas automáticas.")
+                    Text(t.helperBannerSubtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
                 Spacer()
-                Button("Instalar ayudante") {
+                Button(t.installHelper) {
                     manager.installPrivilegedHelper()
                 }
                 .buttonStyle(.borderedProminent)
@@ -201,13 +224,15 @@ struct DashboardView: View {
 
     private var presetsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Perfiles rápidos")
+            Text(t.quickProfiles)
                 .font(.headline)
 
             HStack(spacing: 10) {
                 ForEach([FanPreset.automatic, .silent, .balanced, .performance, .fullBlast], id: \.self) { preset in
                     PresetCard(
                         preset: preset,
+                        title: t.presetTitle(preset),
+                        subtitle: t.presetSubtitle(preset),
                         isSelected: manager.settings.activePreset == preset
                     ) {
                         manager.applyPreset(preset)
@@ -222,11 +247,11 @@ struct DashboardView: View {
     private var fansSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Ventiladores (\(manager.fans.count))")
+                Text(t.fansHeading(manager.fans.count))
                     .font(.headline)
                 Spacer()
                 if !manager.fans.isEmpty {
-                    Text("Promedio: \(manager.averageRPM) RPM")
+                    Text(t.avgRPM(manager.averageRPM))
                         .font(.caption.weight(.medium))
                         .foregroundColor(.secondary)
                         .monospacedDigit()
@@ -238,14 +263,14 @@ struct DashboardView: View {
                     Image(systemName: "fanblades.slash")
                         .font(.system(size: 36))
                         .foregroundColor(.secondary)
-                    Text("No se detectaron ventiladores físicos")
+                    Text(t.noFansDetected)
                         .font(.headline)
-                    Text("Algunos Mac (como MacBook Air con Apple Silicon) no tienen ventilador, o el entorno actual bloquea el acceso a AppleSMC.")
+                    Text(t.noFansDesc)
                         .font(.callout)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: 440)
-                    Button("Activar Modo Simulación para probar la interfaz") {
+                    Button(t.enableSimButton) {
                         manager.isSimulationMode = true
                         manager.errorMessage = nil
                         manager.pollHardware()
@@ -262,6 +287,7 @@ struct DashboardView: View {
                         FanCardView(
                             fan: fan,
                             mode: manager.mode(for: fan.index),
+                            l10n: t,
                             onConfigure: {
                                 selectedFanForSheet = fan
                             },
@@ -280,21 +306,23 @@ struct DashboardView: View {
     private var thermalSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Sensores de Temperatura (\(manager.sensors.count))")
+                Text(t.sensorsHeading(manager.sensors.count))
                     .font(.headline)
                 Spacer()
                 if let hot = manager.hottestSensor {
-                    Text("Máxima: \(hot.name) · \(hot.formatted(fahrenheit: manager.settings.useFahrenheit))")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(tempColor(hot.celsius))
+                    Text(t.maxTempSummary(
+                        name: t.sensorName(hot),
+                        formatted: hot.formatted(fahrenheit: manager.settings.useFahrenheit)
+                    ))
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(tempColor(hot.celsius))
                 }
             }
 
-            // Live sparkline card
             if manager.history.count >= 2 {
                 LiveHistoryChart(
                     points: manager.history,
-                    useFahrenheit: manager.settings.useFahrenheit
+                    l10n: t
                 )
                 .frame(height: 110)
                 .padding(12)
@@ -303,7 +331,7 @@ struct DashboardView: View {
             }
 
             if manager.sensors.isEmpty {
-                Text("No se detectaron sensores térmicos SMC.")
+                Text(t.noSensors)
                     .font(.callout)
                     .foregroundColor(.secondary)
                     .padding(16)
@@ -315,6 +343,7 @@ struct DashboardView: View {
                     ForEach(manager.sensors) { sensor in
                         SensorTileView(
                             sensor: sensor,
+                            l10n: t,
                             useFahrenheit: manager.settings.useFahrenheit
                         )
                     }
@@ -331,8 +360,8 @@ struct DashboardView: View {
                 .fill(manager.smcAvailable ? Color.green : Color.orange)
                 .frame(width: 8, height: 8)
             Text(manager.isSimulationMode
-                 ? "Simulación activa"
-                 : (manager.smcAvailable ? "Conectado a AppleSMC" : "Sin conexión a AppleSMC"))
+                 ? t.simActive
+                 : (manager.smcAvailable ? t.smcConnected : t.smcDisconnected))
                 .font(.caption)
                 .foregroundColor(.secondary)
 
@@ -351,14 +380,14 @@ struct DashboardView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "heart.fill")
                         .foregroundColor(.pink)
-                    Text("Donar por PayPal")
+                    Text(t.donatePayPal)
                 }
                 .font(.caption2.weight(.medium))
             }
             .buttonStyle(.plain)
             .padding(.trailing, 8)
 
-            Text("BreezeMac v1.0 · MIT")
+            Text(t.versionFooter)
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
@@ -370,8 +399,8 @@ struct DashboardView: View {
     private func tempColor(_ celsius: Double) -> Color {
         switch celsius {
         case ..<55: return .green
-        case 55..<72: return .yellow
-        case 72..<85: return .orange
+        case 55..<72: return .orange
+        case 72..<85: return Color(red: 0.95, green: 0.45, blue: 0.1)
         default: return .red
         }
     }
@@ -381,6 +410,8 @@ struct DashboardView: View {
 
 struct PresetCard: View {
     let preset: FanPreset
+    let title: String
+    let subtitle: String
     let isSelected: Bool
     let action: () -> Void
 
@@ -398,11 +429,11 @@ struct PresetCard: View {
                             .foregroundColor(.white.opacity(0.9))
                     }
                 }
-                Text(preset.rawValue)
+                Text(title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(isSelected ? .white : .primary)
                     .lineLimit(1)
-                Text(preset.subtitle)
+                Text(subtitle)
                     .font(.caption2)
                     .foregroundColor(isSelected ? .white.opacity(0.85) : .secondary)
                     .lineLimit(2)
@@ -426,6 +457,7 @@ struct PresetCard: View {
 struct FanCardView: View {
     let fan: FanInfo
     let mode: FanControlMode
+    let l10n: L10n
     let onConfigure: () -> Void
     let onAuto: () -> Void
 
@@ -437,9 +469,9 @@ struct FanCardView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(fan.name)
+                        Text(l10n.fanName(fan))
                             .font(.headline)
-                        Text(mode.shortBadge)
+                        Text(l10n.modeBadge(mode))
                             .font(.system(size: 10, weight: .bold))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
@@ -447,7 +479,7 @@ struct FanCardView: View {
                             .foregroundColor(badgeColor)
                             .cornerRadius(4)
                     }
-                    Text(mode.displayName)
+                    Text(l10n.modeDisplayName(mode))
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -464,12 +496,11 @@ struct FanCardView: View {
                 }
             }
 
-            // Progress bar
             VStack(spacing: 5) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule()
-                            .fill(Color.secondary.opacity(0.16))
+                            .fill(Color.secondary.opacity(0.18))
                             .frame(height: 8)
                         Capsule()
                             .fill(LinearGradient(
@@ -484,11 +515,11 @@ struct FanCardView: View {
                 .frame(height: 8)
 
                 HStack {
-                    Text("Mín: \(Int(fan.minRPM))")
+                    Text(l10n.minLabel(Int(fan.minRPM)))
                     Spacer()
-                    Text("Objetivo: \(Int(fan.targetRPM.rounded()))")
+                    Text(l10n.targetLabel(Int(fan.targetRPM.rounded())))
                     Spacer()
-                    Text("Máx: \(Int(fan.maxRPM))")
+                    Text(l10n.maxLabel(Int(fan.maxRPM)))
                 }
                 .font(.caption2)
                 .foregroundColor(.secondary)
@@ -496,14 +527,14 @@ struct FanCardView: View {
             }
 
             HStack(spacing: 8) {
-                Button("Personalizar...") {
+                Button(l10n.customize) {
                     onConfigure()
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.small)
 
                 if mode != .automatic || fan.isManualHardwareMode {
-                    Button("Automático") {
+                    Button(l10n.automatic) {
                         onAuto()
                     }
                     .buttonStyle(.bordered)
@@ -522,7 +553,7 @@ struct FanCardView: View {
         .background(Color.secondary.opacity(0.07))
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.secondary.opacity(0.16), lineWidth: 1)
+                .stroke(Color.secondary.opacity(0.18), lineWidth: 1)
         )
         .cornerRadius(14)
     }
@@ -548,7 +579,7 @@ struct SpinningFanIcon: View {
 
             ZStack {
                 Circle()
-                    .fill(Color.accentColor.opacity(0.12))
+                    .fill(Color.accentColor.opacity(0.14))
                 Image(systemName: "fanblades.fill")
                     .font(.title2)
                     .foregroundColor(.accentColor)
@@ -560,6 +591,7 @@ struct SpinningFanIcon: View {
 
 struct SensorTileView: View {
     let sensor: TempSensor
+    let l10n: L10n
     let useFahrenheit: Bool
 
     var body: some View {
@@ -569,10 +601,10 @@ struct SensorTileView: View {
                 .frame(width: 9, height: 9)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(sensor.name)
+                Text(l10n.sensorName(sensor))
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
-                Text("\(sensor.category.rawValue) · \(sensor.key)")
+                Text("\(l10n.categoryName(sensor.category)) · \(sensor.key)")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             }
@@ -589,7 +621,7 @@ struct SensorTileView: View {
         .background(Color.secondary.opacity(0.07))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(Color.secondary.opacity(0.14), lineWidth: 1)
+                .stroke(Color.secondary.opacity(0.16), lineWidth: 1)
         )
         .cornerRadius(10)
     }
@@ -606,25 +638,25 @@ struct SensorTileView: View {
 
 struct LiveHistoryChart: View {
     let points: [HistoryPoint]
-    let useFahrenheit: Bool
+    let l10n: L10n
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Label("Historial en tiempo real", systemImage: "waveform.path.ecg")
+                Label(l10n.liveHistory, systemImage: "waveform.path.ecg")
                     .font(.caption.weight(.semibold))
                     .foregroundColor(.secondary)
                 Spacer()
                 HStack(spacing: 12) {
                     HStack(spacing: 4) {
                         Circle().fill(Color.orange).frame(width: 7, height: 7)
-                        Text("Temp. Máx")
+                        Text(l10n.maxTempLegend)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
                     HStack(spacing: 4) {
-                        Circle().fill(Color.cyan).frame(width: 7, height: 7)
-                        Text("RPM Media")
+                        Circle().fill(Color.blue).frame(width: 7, height: 7)
+                        Text(l10n.avgRPMLegend)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -638,7 +670,6 @@ struct LiveHistoryChart: View {
                 let h = size.height
                 let count = points.count
 
-                // Temperature path (25°C .. 105°C)
                 var tempPath = Path()
                 for (idx, pt) in points.enumerated() {
                     let x = w * CGFloat(idx) / CGFloat(count - 1)
@@ -648,7 +679,6 @@ struct LiveHistoryChart: View {
                     else { tempPath.addLine(to: CGPoint(x: x, y: y)) }
                 }
 
-                // RPM path (0 .. 6500 RPM)
                 var rpmPath = Path()
                 for (idx, pt) in points.enumerated() {
                     let x = w * CGFloat(idx) / CGFloat(count - 1)
@@ -658,15 +688,14 @@ struct LiveHistoryChart: View {
                     else { rpmPath.addLine(to: CGPoint(x: x, y: y)) }
                 }
 
-                // Soft grid
                 for frac in [0.25, 0.5, 0.75] {
                     var g = Path()
                     g.move(to: CGPoint(x: 0, y: h * frac))
                     g.addLine(to: CGPoint(x: w, y: h * frac))
-                    context.stroke(g, with: .color(.secondary.opacity(0.15)), lineWidth: 1)
+                    context.stroke(g, with: .color(.secondary.opacity(0.18)), lineWidth: 1)
                 }
 
-                context.stroke(rpmPath, with: .color(.cyan.opacity(0.85)), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                context.stroke(rpmPath, with: .color(.blue.opacity(0.85)), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 context.stroke(tempPath, with: .color(.orange), style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
             }
         }

@@ -6,10 +6,12 @@ struct MenuBarView: View {
     @ObservedObject var manager: FanManager
     let openMainWindow: () -> Void
 
+    private var t: L10n { manager.l10n }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // Top bar
-            HStack {
+            HStack(spacing: 8) {
                 Image(systemName: "fanblades.fill")
                     .foregroundColor(.accentColor)
                 Text("BreezeMac")
@@ -24,16 +26,36 @@ struct MenuBarView: View {
                         .foregroundColor(.purple)
                         .cornerRadius(4)
                 }
-                Text(manager.settings.activePreset.rawValue)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+
+                // Quick theme & language pills in Menu Bar
+                Button {
+                    manager.cycleTheme()
+                } label: {
+                    Image(systemName: manager.settings.theme.iconName)
+                        .font(.caption)
+                }
+                .buttonStyle(.borderless)
+                .help(t.themeHelp)
+
+                Button {
+                    manager.toggleLanguage()
+                } label: {
+                    Text(t.en ? "EN" : "ES")
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(Color.secondary.opacity(0.16))
+                        .cornerRadius(4)
+                }
+                .buttonStyle(.plain)
+                .help(t.langHelp)
             }
 
             Divider()
 
             // Fans summary
             if manager.fans.isEmpty {
-                Text("Sin ventiladores detectados")
+                Text(t.noFansMenuBar)
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else {
@@ -41,9 +63,9 @@ struct MenuBarView: View {
                     ForEach(manager.fans) { fan in
                         HStack {
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(fan.name)
+                                Text(t.fanName(fan))
                                     .font(.subheadline.weight(.medium))
-                                Text(manager.mode(for: fan.index).displayName)
+                                Text(t.modeDisplayName(manager.mode(for: fan.index)))
                                     .font(.caption2)
                                     .foregroundColor(.secondary)
                             }
@@ -62,7 +84,7 @@ struct MenuBarView: View {
                 VStack(spacing: 5) {
                     ForEach(manager.sensors.prefix(4)) { sensor in
                         HStack {
-                            Text(sensor.name)
+                            Text(t.sensorName(sensor))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                             Spacer()
@@ -78,9 +100,15 @@ struct MenuBarView: View {
             Divider()
 
             // Quick presets
-            Text("Perfil rápido")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
+            HStack {
+                Text(t.quickProfile)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Text(t.presetTitle(manager.settings.activePreset))
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
 
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                 ForEach([FanPreset.automatic, .silent, .balanced, .performance, .fullBlast], id: \.self) { preset in
@@ -90,7 +118,7 @@ struct MenuBarView: View {
                         HStack(spacing: 5) {
                             Image(systemName: preset.iconName)
                                 .font(.caption)
-                            Text(preset.rawValue)
+                            Text(t.presetTitle(preset))
                                 .font(.caption)
                                 .lineLimit(1)
                         }
@@ -105,7 +133,7 @@ struct MenuBarView: View {
             Divider()
 
             HStack(spacing: 8) {
-                Button("Panel Principal") {
+                Button(t.mainPanel) {
                     openMainWindow()
                 }
                 .buttonStyle(.borderedProminent)
@@ -114,16 +142,16 @@ struct MenuBarView: View {
                 Button {
                     DonationConfig.openPayPal()
                 } label: {
-                    Label("Donar", systemImage: "heart.fill")
+                    Label(t.donate, systemImage: "heart.fill")
                 }
                 .buttonStyle(.bordered)
                 .tint(.pink)
                 .controlSize(.small)
-                .help("Donar por PayPal a \(DonationConfig.paypalEmail)")
+                .help("\(t.donatePayPal) (\(DonationConfig.paypalEmail))")
 
                 Spacer()
 
-                Button("Salir") {
+                Button(t.quit) {
                     manager.restoreAutoOnQuitIfPossible()
                     NSApplication.shared.terminate(nil)
                 }
@@ -131,14 +159,15 @@ struct MenuBarView: View {
             }
         }
         .padding(14)
-        .frame(width: 290)
+        .frame(width: 300)
+        .preferredColorScheme(manager.settings.theme.colorScheme)
     }
 
     private func tempColor(_ celsius: Double) -> Color {
         switch celsius {
         case ..<55: return .green
-        case 55..<72: return .yellow
-        case 72..<85: return .orange
+        case 55..<72: return .orange
+        case 72..<85: return Color(red: 0.95, green: 0.45, blue: 0.1)
         default: return .red
         }
     }

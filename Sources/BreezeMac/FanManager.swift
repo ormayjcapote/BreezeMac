@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AppKit
 import Combine
 import BreezeCore
 
@@ -37,9 +38,29 @@ final class FanManager: ObservableObject {
 
     init() {
         loadSettings()
+        applyAppearance()
         refreshHelperStatus()
         pollHardware()
         startPolling()
+    }
+
+    var l10n: L10n {
+        L10n(settings.language)
+    }
+
+    func applyAppearance() {
+        NSApp?.appearance = settings.theme.nsAppearance
+    }
+
+    func cycleTheme() {
+        settings.theme = settings.theme.next()
+        applyAppearance()
+        saveSettings()
+    }
+
+    func toggleLanguage() {
+        settings.language = settings.language.resolvedIsEnglish ? .spanish : .english
+        saveSettings()
     }
 
     deinit {
@@ -108,6 +129,7 @@ final class FanManager: ObservableObject {
         if let data = try? JSONEncoder().encode(settings) {
             UserDefaults.standard.set(data, forKey: settingsKey)
         }
+        applyAppearance()
         restartPolling()
     }
 

@@ -6,11 +6,11 @@ struct FanControlSheet: View {
     let fan: FanInfo
     @Environment(\.dismiss) private var dismiss
 
-    enum ModeTab: String, CaseIterable, Identifiable {
-        case automatic = "Automático"
-        case constant = "RPM Fija"
-        case sensor = "Curva por Sensor"
-        var id: String { rawValue }
+    enum ModeTab: Int, CaseIterable, Identifiable {
+        case automatic = 0
+        case constant = 1
+        case sensor = 2
+        var id: Int { rawValue }
     }
 
     @State private var selectedTab: ModeTab = .automatic
@@ -18,6 +18,8 @@ struct FanControlSheet: View {
     @State private var selectedSensorKey: String = "TC0P"
     @State private var minTemp: Double = 55
     @State private var maxTemp: Double = 85
+
+    private var t: L10n { manager.l10n }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -32,20 +34,25 @@ struct FanControlSheet: View {
                         .foregroundColor(.accentColor)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(fan.name)
+                    Text(t.fanName(fan))
                         .font(.headline)
-                    Text("Actual: \(Int(fan.currentRPM.rounded())) RPM  •  Rango: \(Int(fan.minRPM))–\(Int(fan.maxRPM)) RPM")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text(t.fanCurrentRange(
+                        current: Int(fan.currentRPM.rounded()),
+                        min: Int(fan.minRPM),
+                        max: Int(fan.maxRPM)
+                    ))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
                 }
                 Spacer()
             }
 
-            Picker("Modo", selection: $selectedTab) {
-                ForEach(ModeTab.allCases) { tab in
-                    Text(tab.rawValue).tag(tab)
-                }
+            Picker("", selection: $selectedTab) {
+                Text(t.modeTabAuto).tag(ModeTab.automatic)
+                Text(t.modeTabConstant).tag(ModeTab.constant)
+                Text(t.modeTabSensor).tag(ModeTab.sensor)
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
 
             Group {
@@ -63,14 +70,14 @@ struct FanControlSheet: View {
             Divider()
 
             HStack {
-                Button("Cancelar") {
+                Button(t.cancel) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
 
                 Spacer()
 
-                Button("Aplicar") {
+                Button(t.apply) {
                     applyChanges()
                     dismiss()
                 }
@@ -79,7 +86,8 @@ struct FanControlSheet: View {
             }
         }
         .padding(22)
-        .frame(width: 460)
+        .frame(width: 470)
+        .preferredColorScheme(manager.settings.theme.colorScheme)
         .onAppear {
             loadInitialState()
         }
@@ -87,9 +95,9 @@ struct FanControlSheet: View {
 
     private var automaticSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Control nativo de macOS", systemImage: "applelogo")
+            Label(t.nativeControlTitle, systemImage: "applelogo")
                 .font(.subheadline.weight(.semibold))
-            Text("El controlador SMC de Apple gestionará automáticamente la velocidad de este ventilador según el perfil térmico de fábrica.")
+            Text(t.nativeControlDesc)
                 .font(.callout)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -104,7 +112,7 @@ struct FanControlSheet: View {
     private var constantSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Velocidad objetivo")
+                Text(t.targetSpeed)
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 Text("\(Int(constantRPM.rounded())) RPM")
@@ -130,14 +138,14 @@ struct FanControlSheet: View {
             }
 
             HStack(spacing: 8) {
-                quickPercentButton("Mín", pct: 0.0)
+                quickPercentButton(t.minShort, pct: 0.0)
                 quickPercentButton("35%", pct: 0.35)
                 quickPercentButton("65%", pct: 0.65)
-                quickPercentButton("Máx", pct: 1.0)
+                quickPercentButton(t.maxShort, pct: 1.0)
             }
             .padding(.top, 4)
 
-            Text("Las RPM siempre se limitan automáticamente al rango seguro del hardware.")
+            Text(t.safeRangeHint)
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
@@ -158,23 +166,23 @@ struct FanControlSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             if !manager.sensors.isEmpty {
                 HStack {
-                    Text("Sensor de referencia")
+                    Text(t.referenceSensor)
                         .font(.subheadline.weight(.medium))
                     Spacer()
                     Picker("", selection: $selectedSensorKey) {
                         ForEach(manager.sensors) { sensor in
-                            Text("\(sensor.name) (\(sensor.formatted(fahrenheit: manager.settings.useFahrenheit)))")
+                            Text("\(t.sensorName(sensor)) (\(sensor.formatted(fahrenheit: manager.settings.useFahrenheit)))")
                                 .tag(sensor.key)
                         }
                     }
                     .labelsHidden()
-                    .frame(width: 240)
+                    .frame(width: 245)
                 }
             }
 
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Temp. inicio: \(Int(minTemp)) °C")
+                    Text(t.startTemp(Int(minTemp)))
                         .font(.caption.weight(.medium))
                     Slider(value: $minTemp, in: 30...80, step: 1)
                         .onChange(of: minTemp) { val in
@@ -184,7 +192,7 @@ struct FanControlSheet: View {
                         }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Temp. máxima: \(Int(maxTemp)) °C")
+                    Text(t.maxCurveTemp(Int(maxTemp)))
                         .font(.caption.weight(.medium))
                     Slider(value: $maxTemp, in: 50...100, step: 1)
                         .onChange(of: maxTemp) { val in
@@ -195,21 +203,20 @@ struct FanControlSheet: View {
                 }
             }
 
-            // Live curve preview
             CurvePreviewCanvas(
                 minTemp: minTemp,
                 maxTemp: maxTemp,
                 currentTemp: manager.sensors.first(where: { $0.key == selectedSensorKey })?.celsius ?? 50
             )
             .frame(height: 84)
-            .background(Color.black.opacity(0.06))
+            .background(Color.secondary.opacity(0.08))
             .cornerRadius(8)
 
             if !manager.isPrivilegedHelperInstalled && !manager.isSimulationMode {
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle.fill")
                         .foregroundColor(.orange)
-                    Text("Instala el ayudante en Ajustes para que la curva se ajuste automáticamente en segundo plano sin pedir contraseña.")
+                    Text(t.curveHelperNotice)
                         .font(.caption2)
                         .foregroundColor(.secondary)
                 }
@@ -276,15 +283,13 @@ struct CurvePreviewCanvas: View {
                 padY + h - CGFloat(min(max(pct, 0), 1)) * h
             }
 
-            // Grid lines
             for pct in [0.0, 0.5, 1.0] {
                 var grid = Path()
                 grid.move(to: CGPoint(x: padX, y: yFor(pct)))
                 grid.addLine(to: CGPoint(x: padX + w, y: yFor(pct)))
-                context.stroke(grid, with: .color(.secondary.opacity(0.2)), lineWidth: 1)
+                context.stroke(grid, with: .color(.secondary.opacity(0.22)), lineWidth: 1)
             }
 
-            // Curve path
             var curve = Path()
             let steps = 40
             for i in 0...steps {
@@ -293,15 +298,10 @@ struct CurvePreviewCanvas: View {
                 let ratio = min(max((t - minTemp) / span, 0), 1)
                 let curved = pow(ratio, 1.15)
                 let pt = CGPoint(x: xFor(t), y: yFor(curved))
-                if i == 0 {
-                    curve.move(to: pt)
-                } else {
-                    curve.addLine(to: pt)
-                }
+                if i == 0 { curve.move(to: pt) } else { curve.addLine(to: pt) }
             }
             context.stroke(curve, with: .color(.accentColor), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
-            // Current temperature marker
             let curSpan = max(maxTemp - minTemp, 1)
             let curRatio = min(max((currentTemp - minTemp) / curSpan, 0), 1)
             let curPt = CGPoint(x: xFor(currentTemp), y: yFor(pow(curRatio, 1.15)))

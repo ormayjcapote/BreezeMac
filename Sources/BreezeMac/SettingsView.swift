@@ -5,20 +5,43 @@ struct SettingsView: View {
     @ObservedObject var manager: FanManager
     @State private var copiedPayPal = false
 
+    private var t: L10n { manager.l10n }
+
     var body: some View {
         Form {
-            Section("Permisos de control SMC") {
+            Section(t.appearanceAndLangSection) {
+                Picker(t.themeLabel, selection: $manager.settings.theme) {
+                    ForEach(AppTheme.allCases) { theme in
+                        Label(t.themeOption(theme), systemImage: theme.iconName)
+                            .tag(theme)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: manager.settings.theme) { _ in
+                    manager.saveSettings()
+                }
+
+                Picker(t.languageLabel, selection: $manager.settings.language) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Text(t.languageOption(lang)).tag(lang)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: manager.settings.language) { _ in
+                    manager.saveSettings()
+                }
+            }
+
+            Section(t.smcPermissionsSection) {
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: manager.isPrivilegedHelperInstalled ? "checkmark.shield.fill" : "lock.shield")
                         .font(.title2)
                         .foregroundColor(manager.isPrivilegedHelperInstalled ? .green : .orange)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(manager.isPrivilegedHelperInstalled ? "Ayudante SMC instalado (sin contraseña)" : "Ayudante SMC no instalado")
+                        Text(manager.isPrivilegedHelperInstalled ? t.helperInstalledTitle : t.helperNotInstalledTitle)
                             .font(.headline)
-                        Text(manager.isPrivilegedHelperInstalled
-                             ? "BreezeMac puede ajustar curvas térmicas en segundo plano sin pedir contraseña."
-                             : "Instala el binario seguro en /usr/local/libexec/breezemac-helper para permitir ajustes automáticos sin contraseña.")
+                        Text(manager.isPrivilegedHelperInstalled ? t.helperInstalledDesc : t.helperNotInstalledDesc)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -26,12 +49,12 @@ struct SettingsView: View {
                     Spacer()
 
                     if manager.isPrivilegedHelperInstalled {
-                        Button("Desinstalar", role: .destructive) {
+                        Button(t.uninstall, role: .destructive) {
                             manager.uninstallPrivilegedHelper()
                         }
                         .disabled(manager.isApplyingCommand)
                     } else {
-                        Button("Instalar") {
+                        Button(t.install) {
                             manager.installPrivilegedHelper()
                         }
                         .buttonStyle(.borderedProminent)
@@ -41,40 +64,40 @@ struct SettingsView: View {
                 .padding(.vertical, 4)
             }
 
-            Section("General y Barra de Menú") {
-                Picker("Intervalo de actualización", selection: $manager.settings.pollingInterval) {
-                    Text("1 segundo (Rápido)").tag(1.0)
-                    Text("2 segundos (Recomendado)").tag(2.0)
-                    Text("5 segundos (Ahorro)").tag(5.0)
+            Section(t.generalSection) {
+                Picker(t.pollingInterval, selection: $manager.settings.pollingInterval) {
+                    Text(t.poll1s).tag(1.0)
+                    Text(t.poll2s).tag(2.0)
+                    Text(t.poll5s).tag(5.0)
                 }
                 .onChange(of: manager.settings.pollingInterval) { _ in
                     manager.saveSettings()
                 }
 
-                Toggle("Usar grados Fahrenheit (°F)", isOn: $manager.settings.useFahrenheit)
+                Toggle(t.useFahrenheit, isOn: $manager.settings.useFahrenheit)
                     .onChange(of: manager.settings.useFahrenheit) { _ in
                         manager.saveSettings()
                     }
 
-                Toggle("Mostrar RPM en la barra de menú", isOn: $manager.settings.showRPMInMenuBar)
+                Toggle(t.showRPMMenuBar, isOn: $manager.settings.showRPMInMenuBar)
                     .onChange(of: manager.settings.showRPMInMenuBar) { _ in
                         manager.saveSettings()
                     }
 
-                Toggle("Mostrar temperatura en la barra de menú", isOn: $manager.settings.showTempInMenuBar)
+                Toggle(t.showTempMenuBar, isOn: $manager.settings.showTempInMenuBar)
                     .onChange(of: manager.settings.showTempInMenuBar) { _ in
                         manager.saveSettings()
                     }
             }
 
-            Section("Seguridad Térmica") {
-                Toggle("Protección automática ante sobrecalentamiento", isOn: $manager.settings.emergencyOverrideEnabled)
+            Section(t.safetySection) {
+                Toggle(t.emergencyToggle, isOn: $manager.settings.emergencyOverrideEnabled)
                     .onChange(of: manager.settings.emergencyOverrideEnabled) { _ in
                         manager.saveSettings()
                     }
 
                 HStack {
-                    Text("Temperatura crítica: \(Int(manager.settings.emergencyTempCelsius)) °C")
+                    Text(t.criticalTemp(Int(manager.settings.emergencyTempCelsius)))
                     Spacer()
                     Slider(value: $manager.settings.emergencyTempCelsius, in: 85...102, step: 1)
                         .frame(width: 180)
@@ -85,31 +108,31 @@ struct SettingsView: View {
                 .disabled(!manager.settings.emergencyOverrideEnabled)
             }
 
-            Section("Pruebas / Diagnóstico") {
-                Toggle("Modo Simulación (sin modificar hardware real)", isOn: $manager.isSimulationMode)
+            Section(t.diagnosticsSection) {
+                Toggle(t.simToggle, isOn: $manager.isSimulationMode)
                     .onChange(of: manager.isSimulationMode) { _ in
                         manager.history.removeAll()
                         manager.pollHardware()
                     }
             }
 
-            Section("Apoyar BreezeMac (Donación)") {
+            Section(t.supportSection) {
                 HStack(alignment: .center, spacing: 12) {
                     Image(systemName: "heart.circle.fill")
                         .font(.title2)
                         .foregroundColor(.pink)
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Donar por PayPal")
+                        Text(t.donatePayPal)
                             .font(.headline)
-                        Text("Cuenta: \(DonationConfig.paypalEmail)")
+                        Text(t.accountLabel(DonationConfig.paypalEmail))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
 
                     Spacer()
 
-                    Button(copiedPayPal ? "Copiado" : "Copiar") {
+                    Button(copiedPayPal ? t.copied : t.copy) {
                         DonationConfig.copyEmailToClipboard()
                         copiedPayPal = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -118,7 +141,7 @@ struct SettingsView: View {
                     }
                     .controlSize(.small)
 
-                    Button("Abrir PayPal") {
+                    Button(t.openPayPal) {
                         DonationConfig.openPayPal()
                     }
                     .buttonStyle(.borderedProminent)
@@ -129,6 +152,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 540, height: 500)
+        .frame(width: 560, height: 560)
+        .preferredColorScheme(manager.settings.theme.colorScheme)
     }
 }

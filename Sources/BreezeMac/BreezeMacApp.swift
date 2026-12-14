@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        fanManager?.applyAppearance()
         NSApp.activate(ignoringOtherApps: true)
     }
 
@@ -23,15 +24,18 @@ struct BreezeMacApp: App {
     var body: some Scene {
         WindowGroup("BreezeMac", id: "main") {
             DashboardView(manager: manager)
+                .preferredColorScheme(manager.settings.theme.colorScheme)
                 .onAppear {
                     appDelegate.fanManager = manager
+                    manager.applyAppearance()
                 }
         }
         .windowResizability(.contentMinSize)
-        .defaultSize(width: 820, height: 640)
+        .defaultSize(width: 840, height: 650)
 
         Settings {
             SettingsView(manager: manager)
+                .preferredColorScheme(manager.settings.theme.colorScheme)
         }
 
         MenuBarExtra {
@@ -39,6 +43,7 @@ struct BreezeMacApp: App {
                 openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
             }
+            .preferredColorScheme(manager.settings.theme.colorScheme)
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "fanblades.fill")

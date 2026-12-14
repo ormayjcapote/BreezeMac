@@ -22,8 +22,11 @@ enum DonationConfig {
 }
 
 struct DonationSheetView: View {
+    @ObservedObject var manager: FanManager
     @Environment(\.dismiss) private var dismiss
     @State private var copied = false
+
+    private var t: L10n { manager.l10n }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -41,9 +44,9 @@ struct DonationSheetView: View {
             }
 
             VStack(spacing: 6) {
-                Text("Apoya el desarrollo de BreezeMac")
+                Text(t.donateSheetTitle)
                     .font(.title3.weight(.bold))
-                Text("BreezeMac es 100 % gratuito y sin anuncios. Si te resulta útil, puedes apoyar el proyecto con una donación voluntaria por PayPal.")
+                Text(t.donateSheetBody)
                     .font(.callout)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -57,7 +60,7 @@ struct DonationSheetView: View {
                     .font(.system(.callout, design: .monospaced).weight(.semibold))
                     .textSelection(.enabled)
                 Spacer()
-                Button(copied ? "Copiado" : "Copiar") {
+                Button(copied ? t.copied : t.copy) {
                     DonationConfig.copyEmailToClipboard()
                     copied = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
@@ -68,15 +71,15 @@ struct DonationSheetView: View {
                 .controlSize(.small)
             }
             .padding(12)
-            .background(Color.secondary.opacity(0.08))
+            .background(Color.secondary.opacity(0.09))
             .overlay(
                 RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.secondary.opacity(0.18), lineWidth: 1)
+                    .stroke(Color.secondary.opacity(0.2), lineWidth: 1)
             )
             .cornerRadius(10)
 
             HStack(spacing: 12) {
-                Button("Cerrar") {
+                Button(t.close) {
                     dismiss()
                 }
                 .keyboardShortcut(.cancelAction)
@@ -86,7 +89,7 @@ struct DonationSheetView: View {
                 Button {
                     DonationConfig.openPayPal()
                 } label: {
-                    Label("Donar con PayPal", systemImage: "heart.circle.fill")
+                    Label(t.donateButton, systemImage: "heart.circle.fill")
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.blue)
@@ -94,6 +97,7 @@ struct DonationSheetView: View {
             }
         }
         .padding(24)
-        .frame(width: 420)
+        .frame(width: 430)
+        .preferredColorScheme(manager.settings.theme.colorScheme)
     }
 }
