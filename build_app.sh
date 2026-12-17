@@ -100,87 +100,50 @@ cp "$MAIN_BIN" "$MACOS_DIR/$APP_NAME"
 cp "$HELPER_BIN" "$RESOURCES_DIR/breezemac-helper"
 chmod 755 "$MACOS_DIR/$APP_NAME" "$RESOURCES_DIR/breezemac-helper"
 
-# Generate native AppIcon.icns using Swift + AppKit
+# Generate native AppIcon.icns from Assets/AppIcon-1024.png (Apple-style HIG master icon)
 ICONSET_DIR="$SCRIPT_DIR/dist/AppIcon.iconset"
 rm -rf "$ICONSET_DIR"
 mkdir -p "$ICONSET_DIR"
 
-swift -sdk "$SDK" - "$ICONSET_DIR" <<'SWIFT_EOF'
+MASTER_ICON="$SCRIPT_DIR/Assets/AppIcon-1024.png"
+if [[ -f "$MASTER_ICON" ]] && command -v sips >/dev/null 2>&1; then
+    echo "==> Generando AppIcon.icns desde Assets/AppIcon-1024.png..."
+    sips -z 16 16     "$MASTER_ICON" --out "$ICONSET_DIR/icon_16x16.png"      >/dev/null
+    sips -z 32 32     "$MASTER_ICON" --out "$ICONSET_DIR/icon_16x16@2x.png"   >/dev/null
+    sips -z 32 32     "$MASTER_ICON" --out "$ICONSET_DIR/icon_32x32.png"      >/dev/null
+    sips -z 64 64     "$MASTER_ICON" --out "$ICONSET_DIR/icon_32x32@2x.png"   >/dev/null
+    sips -z 128 128   "$MASTER_ICON" --out "$ICONSET_DIR/icon_128x128.png"    >/dev/null
+    sips -z 256 256   "$MASTER_ICON" --out "$ICONSET_DIR/icon_128x128@2x.png" >/dev/null
+    sips -z 256 256   "$MASTER_ICON" --out "$ICONSET_DIR/icon_256x256.png"    >/dev/null
+    sips -z 512 512   "$MASTER_ICON" --out "$ICONSET_DIR/icon_256x256@2x.png" >/dev/null
+    sips -z 512 512   "$MASTER_ICON" --out "$ICONSET_DIR/icon_512x512.png"    >/dev/null
+    cp "$MASTER_ICON"                      "$ICONSET_DIR/icon_512x512@2x.png"
+else
+    swift -sdk "$SDK" - "$ICONSET_DIR" <<'SWIFT_EOF'
 import AppKit
 
 let outDir = CommandLine.arguments[1]
 let sizes: [(String, Int)] = [
-    ("icon_16x16.png", 16),
-    ("icon_16x16@2x.png", 32),
-    ("icon_32x32.png", 32),
-    ("icon_32x32@2x.png", 64),
-    ("icon_128x128.png", 128),
-    ("icon_128x128@2x.png", 256),
-    ("icon_256x256.png", 256),
-    ("icon_256x256@2x.png", 512),
-    ("icon_512x512.png", 512),
-    ("icon_512x512@2x.png", 1024)
+    ("icon_16x16.png", 16), ("icon_16x16@2x.png", 32),
+    ("icon_32x32.png", 32), ("icon_32x32@2x.png", 64),
+    ("icon_128x128.png", 128), ("icon_128x128@2x.png", 256),
+    ("icon_256x256.png", 256), ("icon_256x256@2x.png", 512),
+    ("icon_512x512.png", 512), ("icon_512x512@2x.png", 1024)
 ]
-
-func renderIcon(px: Int) -> Data? {
+for (filename, px) in sizes {
     let size = CGFloat(px)
-    let rep = NSBitmapImageRep(
-        bitmapDataPlanes: nil,
-        pixelsWide: px,
-        pixelsHigh: px,
-        bitsPerSample: 8,
-        samplesPerPixel: 4,
-        hasAlpha: true,
-        isPlanar: false,
-        colorSpaceName: .deviceRGB,
-        bytesPerRow: 0,
-        bitsPerPixel: 0
-    )!
+    let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-
-    let rect = NSRect(x: 0, y: 0, width: size, height: size)
-    let inset = size * 0.08
-    let bgRect = rect.insetBy(dx: inset, dy: inset)
-    let radius = size * 0.22
-    let path = NSBezierPath(roundedRect: bgRect, xRadius: radius, yRadius: radius)
-
-    let gradient = NSGradient(
-        starting: NSColor(calibratedRed: 0.07, green: 0.45, blue: 0.92, alpha: 1.0),
-        ending: NSColor(calibratedRed: 0.05, green: 0.78, blue: 0.88, alpha: 1.0)
-    )!
-    gradient.draw(in: path, angle: -45)
-
-    NSColor.white.withAlphaComponent(0.22).setStroke()
-    path.lineWidth = max(1, size * 0.012)
-    path.stroke()
-
-    if let sym = NSImage(systemSymbolName: "fanblades.fill", accessibilityDescription: nil) {
-        let cfg = NSImage.SymbolConfiguration(pointSize: size * 0.46, weight: .bold)
-        let configured = sym.withSymbolConfiguration(cfg) ?? sym
-        let tinted = NSImage(size: configured.size, flipped: false) { r in
-            NSColor.white.set()
-            configured.draw(in: r)
-            r.fill(using: .sourceAtop)
-            return true
-        }
-        let drawW = size * 0.56
-        let drawH = size * 0.56
-        let drawRect = NSRect(x: (size - drawW) / 2, y: (size - drawH) / 2, width: drawW, height: drawH)
-        tinted.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 0.96)
-    }
-
+    let path = NSBezierPath(roundedRect: NSRect(x: size*0.08, y: size*0.08, width: size*0.84, height: size*0.84), xRadius: size*0.22, yRadius: size*0.22)
+    NSGradient(starting: NSColor(calibratedRed: 0.07, green: 0.45, blue: 0.92, alpha: 1), ending: NSColor(calibratedRed: 0.05, green: 0.78, blue: 0.88, alpha: 1))!.draw(in: path, angle: -45)
     NSGraphicsContext.restoreGraphicsState()
-    return rep.representation(using: .png, properties: [:])
-}
-
-for (filename, px) in sizes {
-    if let png = renderIcon(px: px) {
-        let url = URL(fileURLWithPath: outDir).appendingPathComponent(filename)
-        try? png.write(to: url)
+    if let png = rep.representation(using: .png, properties: [:]) {
+        try? png.write(to: URL(fileURLWithPath: outDir).appendingPathComponent(filename))
     }
 }
 SWIFT_EOF
+fi
 
 if command -v iconutil >/dev/null 2>&1; then
     iconutil -c icns "$ICONSET_DIR" -o "$RESOURCES_DIR/AppIcon.icns" || true
@@ -209,9 +172,9 @@ cat > "$CONTENTS/Info.plist" <<EOF
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.1.0</string>
+    <string>1.1.1</string>
     <key>CFBundleVersion</key>
-    <string>2</string>
+    <string>3</string>
     <key>LSApplicationCategoryType</key>
     <string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key>

@@ -1,22 +1,35 @@
 <div align="center">
 
-<img src="docs/og-preview.png" alt="BreezeMac — Free & Open-Source Mac Fan Control" width="760" />
+<img src="docs/app-icon.png" alt="BreezeMac Apple-style App Icon" width="128" />
 
 # BreezeMac
 
 **100% Free & Open-Source Fan Control & Temperature Monitor for macOS (Intel + Apple Silicon)**  
 **Aplicación nativa, 100 % gratuita y de código abierto para controlar ventiladores y sensores SMC en Mac**
 
-[![Download Latest DMG](https://img.shields.io/badge/Download-BreezeMac%20v1.1.0%20Universal-1479f2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg)
+[![Download Latest DMG](https://img.shields.io/badge/Download-BreezeMac%20v1.1.1%20Universal-1479f2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg)
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-00c4d6?style=for-the-badge&logo=githubpages&logoColor=white)](https://ormayjcapote.github.io/BreezeMac/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ee59d?style=for-the-badge)](LICENSE)
 [![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-0070ba?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&item_name=BreezeMac+-+Control+gratuito+de+ventiladores+para+Mac&currency_code=USD)
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13.0%2B%20Ventura%20%2F%20Sonoma%20%2F%20Sequoia-black?logo=apple)
 ![Architecture](https://img.shields.io/badge/Arch-Universal%20(Intel%20x86__64%20%2B%20Apple%20Silicon%20arm64)-blue)
-![Zero Telemetry](https://img.shields.io/badge/Telemetry-Zero%20Ads%20%2F%20Zero%20Tracking-brightgreen)
+![Languages](https://img.shields.io/badge/Languages-English%20%2F%20Espa%C3%B1ol-purple)
+![Themes](https://img.shields.io/badge/Themes-Light%20%2F%20Dark%20%2F%20System-informational)
 
 </div>
+
+---
+
+## Screenshots / Capturas de Pantalla
+
+| Dark Mode (Español) | Light Mode (English) |
+| :---: | :---: |
+| <img src="docs/screenshots/dashboard-dark-es.png" alt="BreezeMac Dark Mode Español" width="440" /> | <img src="docs/screenshots/dashboard-light-en.png" alt="BreezeMac Light Mode English" width="440" /> |
+
+| Custom Sensor Thermal Curve / Curva Térmica | Live Menu Bar Popover / Barra de Menú |
+| :---: | :---: |
+| <img src="docs/screenshots/fan-curve-dark.png" alt="BreezeMac Thermal Curve" width="440" /> | <img src="docs/screenshots/menubar-popover.png" alt="BreezeMac Menu Bar Popover" width="280" /> |
 
 ---
 
@@ -31,13 +44,13 @@
   - **Automatic**: Native Apple SMC control.
   - **Constant RPM (Manual)**: Precise slider + quick presets, always safely clamped within hardware `[F{i}Mn, F{i}Mx]`.
   - **Sensor-Based Thermal Curve**: Pick any sensor + start/max temperature with smooth live curve preview and hysteresis.
-- **One-Click Quick Presets**: *Automatic*, *Silent*, *Balanced*, *High Performance*, and *Full Blast*.
+- **One-Click Quick Presets**: *Automatic*, *Silent*, *Balanced*, *Performance*, and *Full Blast*.
 - **Live Menu Bar Monitor**: Shows live RPM and temperature in the macOS menu bar with a quick-switch popover.
 - **Thermal Overheat Protection**: Automatically ramps fans to 100% if any sensor exceeds your safety threshold (default `96 °C`).
 - **Optional Passwordless Helper (`breezemac-helper`)**: One-click install to `/usr/local/libexec/breezemac-helper` for smooth background curves without repeated password prompts (and one-click uninstall).
 
 ### Quick Install
-1. Download **[BreezeMac-1.1.0-Universal.dmg](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg)**.
+1. Download **[BreezeMac-1.1.1-Universal.dmg](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg)**.
 2. Drag **`BreezeMac.app`** into **`Applications`**.
 3. On first launch (ad-hoc signed indie app), **Right-click → Open** on `BreezeMac.app`.
 
@@ -56,7 +69,7 @@
 - **Ayudante SMC seguro (`breezemac-helper`)**: Instalable y desinstalable con un clic desde Ajustes para que las curvas funcionen sin pedir contraseña repetidamente.
 
 ### Instalación rápida
-1. Descarga **[BreezeMac-1.1.0-Universal.dmg](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg)**.
+1. Descarga **[BreezeMac-1.1.1-Universal.dmg](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg)**.
 2. Arrastra **`BreezeMac.app`** a la carpeta **`Applications`**.
 3. La primera vez, haz **clic derecho → Abrir** sobre `BreezeMac.app`.
 
