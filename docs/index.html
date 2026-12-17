@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="app-icon.png" />
+  <link rel="apple-touch-icon" href="app-icon.png" />
   <title>BreezeMac — Free Mac Fan Control & Temperature Monitor | Control Gratuito de Ventiladores para macOS</title>
   <meta name="description" content="BreezeMac: 100% free & open-source macOS app to control fan speeds, build custom thermal curves, and monitor AppleSMC temperatures on Intel and Apple Silicon Macs. Aplicación gratuita para controlar los ventiladores en Mac." />
   <meta name="keywords" content="macOS fan control, free Mac fan control, control ventiladores Mac gratis, AppleSMC, MacBook fan speed, Macs Fan Control free alternative, Apple Silicon fan control, SwiftUI, open source Mac utility" />
@@ -31,10 +33,10 @@
     "name": "BreezeMac",
     "operatingSystem": "macOS 13.0+",
     "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "1.1.0",
+    "softwareVersion": "1.1.1",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://ormayjcapote.github.io/BreezeMac/",
-    "downloadUrl": "https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg",
+    "downloadUrl": "https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg",
     "screenshot": "https://ormayjcapote.github.io/BreezeMac/og-preview.png",
     "offers": {
       "@type": "Offer",
@@ -97,13 +99,10 @@
     .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; }
     .brand-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      background: linear-gradient(135deg, #1273eb, #0dc7e0);
+      width: 38px; height: 38px;
       display: grid; place-items: center;
-      box-shadow: 0 6px 20px rgba(18, 115, 235, 0.4);
     }
-    .brand-icon svg { width: 22px; height: 22px; fill: #fff; animation: spin 7s linear infinite; }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .brand-icon img { width: 38px; height: 38px; border-radius: 9px; display: block; }
     .nav-links { display: flex; align-items: center; gap: 18px; font-size: 0.92rem; color: var(--muted); }
     .nav-links a:hover { color: var(--text); }
     .pill-donate {
@@ -188,6 +187,14 @@
     .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #00d2d3, #18a0fb, #ff9f43); }
     .fan-meta { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); }
 
+    .shot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 28px; }
+    .shot-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; text-align: center;
+    }
+    .shot-card img { width: 100%; height: auto; border-radius: 12px; display: block; }
+    .shot-card figcaption { font-size: 0.86rem; color: var(--muted); margin-top: 10px; font-weight: 600; }
+
     /* Sections */
     section { padding: 56px 0; }
     .section-title { font-size: 1.75rem; font-weight: 800; margin-bottom: 10px; text-align: center; }
@@ -244,8 +251,8 @@
   <header>
     <div class="container nav">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0-9c2.8 0 4.6 2.1 4.1 4.5-.4 1.8-1.8 3-3.1 3.7.8-.2 1.8-.3 2.8-.1 2.7.5 4.2 2.9 3.6 5.4-.6 2.3-2.8 3.6-5.1 2.9-1.6-.5-2.6-1.7-3.2-2.9.2.9.3 1.9 0 3-.6 2.6-3.1 4-5.6 3.2-2.2-.7-3.4-3-2.6-5.2.6-1.6 1.9-2.5 3.1-3.1-.9.2-1.9.2-2.9-.1C.6 12.6-.7 10.1.2 7.7 1 5.5 3.3 4.4 5.5 5.2c1.5.5 2.5 1.6 3.2 2.7-.2-.9-.2-1.8.1-2.8C9.4 3.1 10.6 2 12 2z"/></svg>
+        <div class="brand-icon">
+          <img src="app-icon.png" alt="BreezeMac icon" />
         </div>
         <span>BreezeMac</span>
       </div>
@@ -262,14 +269,14 @@
 
   <main class="container">
     <section class="hero" id="descargar">
-      <div class="badge" data-i18n="hero_badge">✨ v1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)</div>
+      <div class="badge" data-i18n="hero_badge">✨ v1.1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)</div>
       <h1 data-i18n="hero_title">Control total de los ventiladores de tu Mac, sin pagar suscripciones.</h1>
       <p class="subtitle" data-i18n="hero_sub">
         Monitorea sensores térmicos en tiempo real, crea curvas automáticas inteligentes y mantén tu Mac fresco y silencioso desde la barra de menú.
       </p>
       <div class="cta-row">
-        <a id="download-dmg-btn" class="btn-primary" href="https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.0-Universal.dmg" data-i18n="btn_download">
-          ⬇ Descargar BreezeMac 1.1.0 (.dmg)
+        <a id="download-dmg-btn" class="btn-primary" href="https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg" data-i18n="btn_download">
+          ⬇ Descargar BreezeMac 1.1.1 (.dmg)
         </a>
         <a class="btn-secondary" href="#donar" data-i18n="btn_donate">
           ♥ Apoyar con PayPal
@@ -277,28 +284,23 @@
       </div>
       <p class="meta-line" data-i18n="hero_meta">macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · Español e Inglés · Tema Claro y Oscuro</p>
 
-      <div class="preview-card">
-        <div class="win-dots"><span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span></div>
-        <div class="fan-grid">
-          <div class="fan-box">
-            <div class="fan-head">
-              <strong>Ventilador Izquierdo</strong>
-              <span class="tag">CURVA ACTIVA</span>
-            </div>
-            <div class="rpm-val">3,420 <span style="font-size:0.85rem;color:var(--muted)">RPM</span></div>
-            <div class="bar"><div class="bar-fill" style="width:54%"></div></div>
-            <div class="fan-meta"><span>Mín: 2000</span><span>CPU: 61.5 °C</span><span>Máx: 5900</span></div>
-          </div>
-          <div class="fan-box">
-            <div class="fan-head">
-              <strong>Ventilador Derecho</strong>
-              <span class="tag">AUTO SMC</span>
-            </div>
-            <div class="rpm-val">3,280 <span style="font-size:0.85rem;color:var(--muted)">RPM</span></div>
-            <div class="bar"><div class="bar-fill" style="width:50%"></div></div>
-            <div class="fan-meta"><span>Mín: 2000</span><span>GPU: 54.0 °C</span><span>Máx: 5500</span></div>
-          </div>
-        </div>
+      <div class="shot-grid">
+        <figure class="shot-card">
+          <img src="screenshots/dashboard-dark-es.png" alt="BreezeMac Dark Mode Español" loading="lazy" />
+          <figcaption>Modo Oscuro · Español</figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="screenshots/dashboard-light-en.png" alt="BreezeMac Light Mode English" loading="lazy" />
+          <figcaption>Light Mode · English</figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="screenshots/fan-curve-dark.png" alt="BreezeMac Thermal Curve" loading="lazy" />
+          <figcaption>Curva Térmica por Sensor / Sensor Curve</figcaption>
+        </figure>
+        <figure class="shot-card">
+          <img src="screenshots/menubar-popover.png" alt="BreezeMac Menu Bar Popover" loading="lazy" style="max-width:300px;margin:0 auto;" />
+          <figcaption>Barra de Menú en Vivo / Live Menu Bar</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -340,7 +342,7 @@
         <div class="card">
           <div class="step-num">1</div>
           <h3>Descarga y arrastra</h3>
-          <p>Abre <code>BreezeMac-1.1.0-Universal.dmg</code> y arrastra <strong>BreezeMac.app</strong> a tu carpeta <strong>Applications</strong>.</p>
+          <p>Abre <code>BreezeMac-1.1.1-Universal.dmg</code> y arrastra <strong>BreezeMac.app</strong> a tu carpeta <strong>Applications</strong>.</p>
         </div>
         <div class="card">
           <div class="step-num">2</div>
@@ -378,7 +380,7 @@
 
   <footer>
     <div class="container">
-      BreezeMac v1.1.0 · Licencia MIT · Hecho para macOS (Intel & Apple Silicon)
+      BreezeMac v1.1.1 · Licencia MIT · Hecho para macOS (Intel & Apple Silicon)
     </div>
   </footer>
 
@@ -389,10 +391,10 @@
         nav_features: "Características",
         nav_install: "Instalación",
         nav_donate: "♥ Donar",
-        hero_badge: "✨ v1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)",
+        hero_badge: "✨ v1.1.1 · 100 % Gratuito · ES / EN · Claro / Oscuro · Universal (Intel + Apple Silicon)",
         hero_title: "Control total de los ventiladores de tu Mac, sin pagar suscripciones.",
         hero_sub: "Monitorea sensores térmicos en tiempo real, crea curvas automáticas inteligentes y mantén tu Mac fresco y silencioso desde la barra de menú.",
-        btn_download: "⬇ Descargar BreezeMac 1.1.0 (.dmg)",
+        btn_download: "⬇ Descargar BreezeMac 1.1.1 (.dmg)",
         btn_donate: "♥ Apoyar con PayPal",
         hero_meta: "macOS 13.0 Ventura o superior · Binario Universal (x86_64 + arm64) · Español e Inglés · Tema Claro y Oscuro"
       },
@@ -400,10 +402,10 @@
         nav_features: "Features",
         nav_install: "Install",
         nav_donate: "♥ Donate",
-        hero_badge: "✨ v1.1 · 100% Free · EN / ES · Light / Dark · Universal (Intel + Apple Silicon)",
+        hero_badge: "✨ v1.1.1 · 100% Free · EN / ES · Light / Dark · Universal (Intel + Apple Silicon)",
         hero_title: "Full control of your Mac fans, with zero subscriptions.",
         hero_sub: "Monitor live AppleSMC thermal sensors, build smart sensor-based curves, and keep your Mac cool and quiet from the menu bar.",
-        btn_download: "⬇ Download BreezeMac 1.1.0 (.dmg)",
+        btn_download: "⬇ Download BreezeMac 1.1.1 (.dmg)",
         btn_donate: "♥ Support via PayPal",
         hero_meta: "macOS 13.0 Ventura or newer · Universal Binary (x86_64 + arm64) · English & Spanish · Light & Dark Mode"
       }
@@ -447,7 +449,7 @@
         var segs = window.location.pathname.split("/").filter(Boolean);
         var repo = segs.length > 0 ? segs[0] : "BreezeMac";
         var repoUrl = "https://github.com/" + user + "/" + repo;
-        var dmgUrl = repoUrl + "/releases/latest/download/BreezeMac-1.1.0-Universal.dmg";
+        var dmgUrl = repoUrl + "/releases/latest/download/BreezeMac-1.1.1-Universal.dmg";
         document.getElementById("download-dmg-btn").href = dmgUrl;
         document.getElementById("repo-link").href = repoUrl;
       }
