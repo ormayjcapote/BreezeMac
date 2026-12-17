@@ -59,23 +59,31 @@ struct DashboardView: View {
 
     private var headerBar: some View {
         HStack(spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(LinearGradient(
-                        colors: [Color.blue, Color.cyan],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ))
-                    .frame(width: 38, height: 38)
-                Image(systemName: "fanblades.fill")
-                    .font(.title3)
-                    .foregroundColor(.white)
+            if let appIcon = NSApp.applicationIconImage {
+                Image(nsImage: appIcon)
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 44, height: 44)
+            } else {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [Color.blue, Color.cyan],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ))
+                        .frame(width: 38, height: 38)
+                    Image(systemName: "fanblades.fill")
+                        .font(.title3)
+                        .foregroundColor(.white)
+                }
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 7) {
                     Text("BreezeMac")
                         .font(.title3.weight(.bold))
+                        .foregroundColor(.primary)
                     Text(t.appBadge)
                         .font(.system(size: 10, weight: .bold))
                         .padding(.horizontal, 6)
@@ -111,8 +119,13 @@ struct DashboardView: View {
                 manager.cycleTheme()
             } label: {
                 Image(systemName: manager.settings.theme.iconName)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .frame(width: 28, height: 26)
+                    .background(Color.secondary.opacity(0.14))
+                    .cornerRadius(7)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .help("\(t.themeHelp) (\(t.themeOption(manager.settings.theme)))")
 
             // Quick Language Toggle (ES / EN)
@@ -121,34 +134,58 @@ struct DashboardView: View {
             } label: {
                 Text(t.en ? "EN" : "ES")
                     .font(.caption.weight(.bold))
-                    .frame(minWidth: 22)
+                    .foregroundColor(.primary)
+                    .frame(minWidth: 30, minHeight: 26)
+                    .padding(.horizontal, 4)
+                    .background(Color.secondary.opacity(0.14))
+                    .cornerRadius(7)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .help(t.langHelp)
 
             Button {
                 showDonationSheet = true
             } label: {
                 Label(t.donate, systemImage: "heart.fill")
+                    .font(.callout.weight(.semibold))
+                    .foregroundColor(.pink)
+                    .padding(.horizontal, 10)
+                    .frame(height: 26)
+                    .background(Color.pink.opacity(0.14))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(Color.pink.opacity(0.32), lineWidth: 1))
+                    .cornerRadius(7)
             }
-            .buttonStyle(.bordered)
-            .tint(.pink)
+            .buttonStyle(.plain)
             .help(t.donateHelp)
 
             Button {
                 manager.applyPreset(.automatic)
             } label: {
-                Label(t.automatic, systemImage: "arrow.counterclockwise")
+                HStack(spacing: 5) {
+                    Image(systemName: "arrow.counterclockwise")
+                    Text(t.automatic)
+                }
+                .font(.callout.weight(.medium))
+                .foregroundColor(.primary)
+                .padding(.horizontal, 10)
+                .frame(height: 26)
+                .background(Color.secondary.opacity(0.14))
+                .cornerRadius(7)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .help(t.restoreAutoHelp)
 
             Button {
                 showSettingsSheet = true
             } label: {
                 Image(systemName: "gearshape.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.primary)
+                    .frame(width: 28, height: 26)
+                    .background(Color.secondary.opacity(0.14))
+                    .cornerRadius(7)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
             .help(t.settingsHelp)
         }
         .padding(.horizontal, 18)
@@ -381,6 +418,7 @@ struct DashboardView: View {
                     Image(systemName: "heart.fill")
                         .foregroundColor(.pink)
                     Text(t.donatePayPal)
+                        .foregroundColor(.primary)
                 }
                 .font(.caption2.weight(.medium))
             }
@@ -527,18 +565,32 @@ struct FanCardView: View {
             }
 
             HStack(spacing: 8) {
-                Button(l10n.customize) {
+                Button {
                     onConfigure()
+                } label: {
+                    Text(l10n.customize)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 11)
+                        .padding(.vertical, 5)
+                        .background(Color.accentColor)
+                        .cornerRadius(6)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
+                .buttonStyle(.plain)
 
                 if mode != .automatic || fan.isManualHardwareMode {
-                    Button(l10n.automatic) {
+                    Button {
                         onAuto()
+                    } label: {
+                        Text(l10n.automatic)
+                            .font(.caption.weight(.medium))
+                            .foregroundColor(.primary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.secondary.opacity(0.16))
+                            .cornerRadius(6)
                     }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
+                    .buttonStyle(.plain)
                 }
 
                 Spacer()
