@@ -9,6 +9,7 @@
 
 [![Download Latest DMG](https://img.shields.io/badge/Download-BreezeMac%20v1.1.1%20Universal-1479f2?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/ormayjcapote/BreezeMac/releases/latest/download/BreezeMac-1.1.1-Universal.dmg)
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-00c4d6?style=for-the-badge&logo=githubpages&logoColor=white)](https://ormayjcapote.github.io/BreezeMac/)
+[![All Apps](https://img.shields.io/badge/All%20Apps-Portal-18a0fb?style=for-the-badge)](https://ormayjcapote.github.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2ee59d?style=for-the-badge)](LICENSE)
 [![Donate via PayPal](https://img.shields.io/badge/Donate-PayPal-0070ba?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=ormayjcapote%40gmail.com&no_recurring=0&item_name=BreezeMac+-+Control+gratuito+de+ventiladores+para+Mac&currency_code=USD)
 
